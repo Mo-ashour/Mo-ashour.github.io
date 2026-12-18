@@ -289,8 +289,14 @@ textarea:focus {
 }
 
 @media (max-width: 480px) {
-    .actions .btn { width: 100%; }
+    .actions { gap: 10px; }
+    .actions .btn { flex: 1 1 0; min-width: 0; width: auto; padding: 0 10px; font-size: 14px; }
+    .actions .waiting, .actions .ready { flex: 1 0 100%; }
     .links .btn { flex: 1 1 100%; }
+}
+
+@media (max-width: 359px) {
+    .actions .btn { flex: 1 0 100%; }
 }
 
 @media (min-width: 768px) {
@@ -326,6 +332,10 @@ textarea:focus {
         <p class="hint">ده البرومبت بعد ما بيتكتب ببياناتك. تقدر تعدّل فيه قبل ما تنسخه، وابعته لأي AI.</p>
         <div class="actions">
             <button type="button" class="btn btn-primary" id="copy" hidden>انسخ البرومبت</button>
+            <a class="btn" id="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>
+                <span>افتح في ChatGPT</span>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4"/></svg>
+            </a>
             <span class="waiting" id="waiting"></span>
             <span class="ready" id="ready" hidden>البرومبت جاهز</span>
         </div>
@@ -467,10 +477,18 @@ textarea:focus {
 
         var complete = filled === total;
         document.getElementById('copy').hidden = !complete;
+        syncChatGpt(complete);
         document.getElementById('ready').hidden = !complete;
         var waiting = document.getElementById('waiting');
         waiting.hidden = complete;
         waiting.textContent = complete ? '' : (total - filled === 1 ? 'فاضل سؤال واحد' : 'فاضل ' + remaining(total - filled)) + ' والبرومبت يبقى جاهز';
+    }
+
+    function syncChatGpt(complete) {
+        var link = document.getElementById('chatgpt');
+        link.hidden = !complete;
+        if (!complete) return;
+        link.href = 'https://chatgpt.com/?prompt=' + encodeURIComponent(document.getElementById('prompt').value);
     }
 
     function fallbackCopy(text) {
@@ -507,6 +525,7 @@ textarea:focus {
     document.getElementById('prompt').addEventListener('input', function () {
         edited = true;
         document.getElementById('reset').hidden = false;
+        syncChatGpt(!document.getElementById('copy').hidden);
     });
     document.getElementById('reset').addEventListener('click', function () {
         edited = false;
