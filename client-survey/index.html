@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استبيان العملاء الجدد | ASHOUR</title>
+<meta name="description" content="استبيان العملاء الجدد من ASHOUR: ٢٤ سؤال عن النشاط والماركتينج والتصاميم وإدارة الحسابات والإعلانات الممولة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F9F7F3;
+    --ink: #101010;
+    --ink-2: #6B625B;
+    --line: #EDE7DE;
+    --field: #E3DCD2;
+    --orange: #FD591D;
+    --orange-dark: #E24E16;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink); }
+  body {
+    font-family: 'Almarai', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 24px 56px; }
+  .brand {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    margin: 0 0 22px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.35;
+    font-weight: 800;
+    margin: 0 0 8px;
+  }
+  .fact { color: var(--orange); font-weight: 700; font-size: 15px; margin: 0 0 18px; }
+  .intro { font-size: 17px; line-height: 1.8; color: var(--ink); margin: 0 0 22px; }
+  .lead { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 14px; }
+  .progress {
+    display: inline-block;
+    background: #F1EBE2;
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 15px;
+    margin: 0 0 8px;
+  }
+  .progress strong { color: var(--ink); }
+  h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 38px 0 4px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .q { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .q:last-child { border-bottom: 0; }
+  .q label { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; }
+  .num {
+    flex: 0 0 auto;
+    min-width: 27px;
+    height: 27px;
+    border-radius: 8px;
+    background: var(--orange);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 27px;
+    text-align: center;
+    margin-top: 1px;
+  }
+  .qtext { font-size: 16px; line-height: 27px; font-weight: 700; }
+  textarea {
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 26px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--field);
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 66px;
+    resize: vertical;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(253, 89, 29, 0.18); }
+  .send-block { margin-top: 34px; padding-top: 8px; }
+  .send-note { font-size: 15px; line-height: 1.9; color: var(--ink-2); margin: 0 0 16px; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    padding: 12px 18px;
+  }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-secondary { background: #fff; color: var(--ink); border-color: var(--field); margin-top: 12px; }
+  .btn-secondary:hover { border-color: var(--ink-2); }
+  .small { font-size: 14px; line-height: 1.9; color: var(--ink-2); margin: 14px 0 0; }
+  .closing { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.9; color: var(--ink-2); }
+  @media (min-width: 900px) {
+    .wrap { max-width: 860px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+    h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand">ASHOUR</p>
+  <h1>استبيان العميل الجديد</h1>
+  <p class="fact">٢٤ سؤال</p>
+  <p class="intro">جاوب اللي تعرفه، وسيب اللي مش متأكد منه فاضي. لما تخلص، ابعت إجاباتك لعاشور على واتساب من آخر الصفحة.</p>
+  <p class="lead">إجاباتك هي اللي بتحدد شكل الشغل من أول يوم. خد وقتك في الأسئلة اللي تعرفها، والأسئلة اللي مش عارف إجابتها اكتب فيها «مش متأكد» أو سيبها فاضية.</p>
+  <p class="progress" role="status">جاوبت <strong id="count">٠</strong> من ٢٤</p>
+
+  <div id="sections"></div>
+
+  <div class="send-block">
+    <h2>الإرسال</h2>
+    <p class="send-note">اضغط الزرار وهيتفتح واتساب عاشور وفيه إجاباتك كلها، وكل اللي عليك تضغط إرسال.</p>
+    <a class="btn btn-primary" id="send" href="https://wa.me/201012521282" target="_blank" rel="noopener">ابعت الإجابات على واتساب</a>
+    <button class="btn btn-secondary" id="copy" type="button">انسخ الإجابات</button>
+    <p class="small">لو الرسالة فتحت ناقصة، اضغط «انسخ الإجابات» والصقها في واتساب على رقم <bdi>+20 101 252 1282</bdi></p>
+  </div>
+
+  <p class="closing">الإجابات مش بتتسجل على الصفحة دي، وبتروح على واتساب عاشور بس. لو قفلت الصفحة قبل الإرسال هتضطر تكتبها من جديد.</p>
+</div>
+
+<script>
+(function () {
+  var sections = [
+    { label: 'عن النشاط', questions: [
+      'اسم النشاط وإيه اللي بيقدمه؟',
+      'بتبيع لمين بالظبط؟ (العميل المثالي: سن، مكان، اهتمام)',
+      'مين منافسيك المباشرين؟',
+      'مبيعاتك الشهرية كام، وعايز توصل لكام؟',
+      'إيه أكبر مشكلة واقفة في طريقك دلوقتي؟'
+    ]},
+    { label: 'الماركتينج', questions: [
+      'عندك خطة تسويق مكتوبة ولا شغال بالخبرة؟',
+      'مين بياخد قرار الشراء عندك؟',
+      'إيه اللي بيميزك عن غيرك؟',
+      'عندك عروض وأسعار ثابتة، ولا بتتفق كل مرة؟'
+    ]},
+    { label: 'التصاميم', questions: [
+      'عندك هوية بصرية كاملة (لوجو، ألوان، خطوط)؟',
+      'مين صممها، وعندك ملفاتها الأصلية؟',
+      'فيه ستايل أو براند بيعجبك وعايز شبهه؟',
+      'مين بيوافق على التصاميم؟',
+      'محتاج تصاميم إيه أكتر: بوستات، إعلانات، مطبوعات، موشن؟'
+    ]},
+    { label: 'إدارة الحسابات', questions: [
+      'مين بيدير صفحاتك دلوقتي؟',
+      'الصفحات إيه (فيسبوك، انستجرام، تيك توك) وأسماءها؟',
+      'بتنزل كام بوست في الأسبوع؟',
+      'مين بيرد على الرسايل والتعليقات، وفي كام ساعة؟',
+      'عندك محتوى مصور جاهز ولا محتاج تصوير؟'
+    ]},
+    { label: 'الإعلانات الممولة', questions: [
+      'صرفت على إعلانات قبل كده؟ كام وفي إيه؟',
+      'ميزانيتك الشهرية للإعلانات قد إيه؟',
+      'بتقيس إيه: رسايل، مكالمات، مبيعات؟',
+      'مين هيرد على اللي بييجي من الإعلان؟'
+    ]},
+    { label: 'آخر سؤال', questions: [
+      'إيه اللي يخليك تقول إن الشغل نجح بعد ٣ شهور؟'
+    ]}
+  ];
+
+  var PHONE = '201012521282';
+  var digits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function ar(n) {
+    return String(n).split('').map(function (d) { return digits[Number(d)] || d; }).join('');
+  }
+
+  var host = document.getElementById('sections');
+  var items = [];
+  var counter = 0;
+
+  sections.forEach(function (section) {
+    var h = document.createElement('h2');
+    h.textContent = section.label;
+    host.appendChild(h);
+    var grid = document.createElement('div');
+    grid.className = 'grid';
+    host.appendChild(grid);
+    section.questions.forEach(function (text) {
+      counter += 1;
+      var id = 'q' + counter;
+      var wrap = document.createElement('div');
+      wrap.className = 'q';
+      var label = document.createElement('label');
+      label.setAttribute('for', id);
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = ar(counter);
+      var qt = document.createElement('span');
+      qt.className = 'qtext';
+      qt.textContent = text;
+      label.appendChild(num);
+      label.appendChild(qt);
+      var area = document.createElement('textarea');
+      area.id = id;
+      area.rows = 2;
+      area.addEventListener('input', update);
+      wrap.appendChild(label);
+      wrap.appendChild(area);
+      grid.appendChild(wrap);
+      items.push({ n: counter, text: text, el: area });
+    });
+  });
+
+  var total = items.length;
+  var countEl = document.getElementById('count');
+  var sendEl = document.getElementById('send');
+  var copyEl = document.getElementById('copy');
+
+  function message() {
+    var answered = items.filter(function (item) { return item.el.value.trim() !== ''; }).length;
+    var lines = ['استبيان عميل جديد من ASHOUR', 'اتجاوب على ' + ar(answered) + ' من ' + ar(total) + ' سؤال'];
+    var index = 0;
+    sections.forEach(function (section) {
+      lines.push('');
+      lines.push(section.label);
+      section.questions.forEach(function () {
+        var item = items[index++];
+        var answer = item.el.value.trim();
+        lines.push(ar(item.n) + '. ' + (answer || 'مش متجاوب'));
+      });
+    });
+    return { text: lines.join('\n'), answered: answered };
+  }
+
+  function update() {
+    var built = message();
+    countEl.textContent = ar(built.answered);
+    sendEl.setAttribute('href', 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(built.text));
+  }
+
+  copyEl.addEventListener('click', function () {
+    var text = message().text;
+    var done = function () {
+      copyEl.textContent = 'تم النسخ';
+      setTimeout(function () { copyEl.textContent = 'انسخ الإجابات'; }, 2500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var helper = document.createElement('textarea');
+      helper.value = text;
+      helper.style.position = 'fixed';
+      helper.style.top = '-1000px';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (error) {
+        copyEl.textContent = 'مقدرتش أنسخ، حدد النص وانسخه بنفسك';
+      }
+      document.body.removeChild(helper);
+    }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
