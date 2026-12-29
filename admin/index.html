@@ -129,6 +129,7 @@
     view: "list",
     projects: [],
     psha: null,
+    pmissing: false,
     clients: [],
     csha: null,
     q: "",
@@ -279,7 +280,8 @@
   // ---------- data ----------
   async function loadProjects() {
     var f = await getFile(CFG.data);
-    if (f.missing) { st.projects = []; st.psha = null; return; }
+    if (f.missing) { st.projects = []; st.psha = null; st.pmissing = true; return; }
+    st.pmissing = false;
     var doc = JSON.parse(f.text || "{}");
     st.projects = Array.isArray(doc.projects) ? doc.projects : [];
     st.psha = f.sha;
@@ -292,6 +294,7 @@
     st.csha = f.sha;
   }
   async function saveProjects(msg) {
+    if (st.pmissing && !st.projects.length) throw new Error("ملف البيانات data/projects.json مش موجود في الريبو، والحفظ هيستبدل كل الأعمال بقائمة فاضية. وقفت الحفظ — راجع الريبو الأول.");
     var doc = { version: 1, updated: today(), projects: st.projects };
     st.psha = await putText(CFG.data, JSON.stringify(doc, null, 1) + "\n", msg, st.psha);
   }
@@ -405,6 +408,7 @@
     var h = '<div class="row"><div class="grow"><h1>الأعمال</h1>' +
       '<p class="small muted">' + c.projects + ' مشروع · ' + c.images + ' تصميم. أي تعديل هنا بيتحفظ في الريبو على طول ويظهر على الموقع خلال دقيقة.</p></div>' +
       '<button class="btn primary" data-act="new-work">+ عمل جديد</button></div>';
+    if (st.pmissing) h += '<div class="flash err">مش لاقي ملف <span class="mono">data/projects.json</span> في الريبو. الحفظ متوقف لحد ما الملف يرجع، عشان الأعمال متتمسحش.</div>';
     if (!st.projects.length) h += '<div class="empty">مفيش أعمال في الملف.</div>';
     SECTIONS.forEach(function (sec) {
       var items = st.projects.filter(function (p) { return p.section === sec[0]; });
