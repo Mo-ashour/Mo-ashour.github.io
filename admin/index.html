@@ -172,6 +172,10 @@
     if (s.length < 2) s = "work-" + Date.now().toString(36);
     return s;
   }
+  function srcOf(p) {
+    if (!p) return "";
+    return /^https?:\/\//i.test(p) ? p : "../" + p;
+  }
   function uniqueSlug(name) {
     var base = slugify(name), s = base, n = 2;
     while (st.projects.some(function (p) { return p.slug === s; })) { s = base + "-" + n; n++; }
@@ -421,7 +425,7 @@
         var up = pos > 0 ? sib[pos - 1].i : -1;
         var down = pos >= 0 && pos < sib.length - 1 ? sib[pos + 1].i : -1;
         h += '<div class="item">' +
-          '<img class="thumb" src="../' + esc(p.cover || (p.images && p.images[0]) || "") + '" alt="" loading="lazy" />' +
+          '<img class="thumb" src="' + esc(srcOf(p.cover || (p.images && p.images[0]))) + '" alt="" loading="lazy" />' +
           '<div class="meta"><div class="nm">' + esc(p.name) + '</div>' +
             '<div class="sub">' + esc(p.detail || "") + ' · ' + (p.images || []).length + ' صورة' + ((p.groups || []).length ? ' · ' + p.groups.length + ' مجموعة' : '') + '</div></div>' +
           '<div class="acts">' +
@@ -448,14 +452,14 @@
     // cover
     h += '<div class="field"><label class="lbl">صورة الغلاف</label>';
     if (st.coverFile) h += '<div class="row" style="align-items:flex-start"><img class="thumb" style="width:72px;height:72px" src="' + esc(st.coverFile.__url || "") + '" alt="" /><span class="small muted">غلاف جديد هيستبدل القديم لما تحفظ.</span></div>';
-    else if (e.cover) h += '<div class="row" style="align-items:flex-start"><img class="thumb" style="width:72px;height:72px" src="../' + esc(e.cover) + '" alt="" /><span class="small muted">هي دي الغلاف الحالي. لو رفعت صورة جديدة هتستبدلها.</span></div>';
+    else if (e.cover) h += '<div class="row" style="align-items:flex-start"><img class="thumb" style="width:72px;height:72px" src="' + esc(srcOf(e.cover)) + '" alt="" /><span class="small muted">هي دي الغلاف الحالي. لو رفعت صورة جديدة هتستبدلها.</span></div>';
     h += '<input type="file" id="f-cover" accept="image/*" style="margin-top:8px" /></div>';
 
     // extra images
     h += '<div class="field"><label class="lbl">صور إضافية (' + (e.images || []).length + ')</label>';
     h += '<div class="grid-imgs" id="imgs">';
     (e.images || []).forEach(function (src, i) {
-      h += '<div class="im"><img src="../' + esc(src) + '" alt="" loading="lazy" /><button data-act="rm-img" data-i="' + i + '" title="شيل الصورة">×</button></div>';
+      h += '<div class="im"><img src="' + esc(srcOf(src)) + '" alt="" loading="lazy" /><button data-act="rm-img" data-i="' + i + '" title="شيل الصورة">×</button></div>';
     });
     st.newFiles.forEach(function (f, i) {
       h += '<div class="im"><img src="' + esc(f.__url || "") + '" alt="" /><button data-act="rm-new" data-i="' + i + '" title="شيل الصورة">×</button><span class="tag">جديدة</span></div>';
