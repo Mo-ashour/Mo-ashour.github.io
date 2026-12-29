@@ -103,11 +103,9 @@
   "use strict";
 
   var CFG = {
-    owner: "Mo-ashour",
-    repo: "Mo-ashour.github.io",
     branch: "main",
-    data: "data/projects.json",
-    clients: "data/clients-7k3m9q2f.json"
+    projects: { owner: "Mo-ashour", repo: "Mo-ashour.github.io", path: "data/projects.json" },
+    clients: { owner: "Mo-ashour", repo: "ashour-data", path: "data/clients.json" }
   };
   var SITE = "https://mo-ashour.github.io/";
   var TKEY = "ashour_admin_token";
@@ -198,39 +196,39 @@
       cache: "no-store"
     });
   }
-  function errText(status, serverMsg) {
+  function errText(status, serverMsg, repoName) {
     if (status === 401) return "التوكن مش صالح. اتأكد إنك لصقته كامل وإنه لسه شغال، وبعدين جرّب تاني.";
-    if (status === 403) return "التوكن مالوش صلاحية على الريبو. لازم يكون فيه Contents: Read and write على ريبو " + CFG.repo + ".";
-    if (status === 404) return "جيت هوب مش لاقي الريبو أو الملف. غالبًا التوكن مش شايف الريبو " + CFG.repo + " (اتأكد من Repository access).";
+    if (status === 403) return "التوكن مالوش صلاحية على الريبو" + (repoName ? " " + repoName : "") + ". لازم يكون فيه Contents: Read and write عليه.";
+    if (status === 404) return "جيت هوب مش لاقي ريبو أو ملف" + (repoName ? " " + repoName : "") + ". غالبًا التوكن مش شايف الريبو ده (اتأكد من Repository access).";
     if (status === 409) return "الملف اتغيّر من مكان تاني. دوس «تحديث» وجرّب تاني.";
     if (status === 422) return "جيت هوب رفض البيانات المرسلة. جرّب تاني، ولو كررت ابعتهالي.";
     if (status === 429 || status === 403) return "في محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.";
     return "حصل خطأ من جيت هوب (" + status + ")" + (serverMsg ? ": " + serverMsg : "") + ".";
   }
-  async function fail(res) {
+  async function fail(res, repoName) {
     var msg = "";
     try { var j = await res.json(); msg = j && j.message ? j.message : ""; } catch (e) {}
-    throw new Error(errText(res.status, msg));
+    throw new Error(errText(res.status, msg, repoName));
   }
-  async function getFile(path) {
-    var res = await api("/repos/" + CFG.owner + "/" + CFG.repo + "/contents/" + path + "?ref=" + CFG.branch + "&t=" + Date.now());
+  async function getFile(r) {
+    var res = await api("/repos/" + r.owner + "/" + r.repo + "/contents/" + r.path + "?ref=" + CFG.branch + "&t=" + Date.now());
     if (res.status === 404) return { missing: true, sha: null, text: null };
-    if (!res.ok) return fail(res);
+    if (!res.ok) return fail(res, r.repo);
     var j = await res.json();
     return { missing: false, sha: j.sha, text: b64decode(j.content) };
   }
-  async function putText(path, text, message, sha) {
+  async function putText(r, text, message, sha) {
     var body = { message: message, content: b64encode(text), branch: CFG.branch };
     if (sha) body.sha = sha;
-    var res = await api("/repos/" + CFG.owner + "/" + CFG.repo + "/contents/" + path, { method: "PUT", body: JSON.stringify(body) });
-    if (!res.ok) return fail(res);
+    var res = await api("/repos/" + r.owner + "/" + r.repo + "/contents/" + r.path, { method: "PUT", body: JSON.stringify(body) });
+    if (!res.ok) return fail(res, r.repo);
     var j = await res.json();
     return j.content ? j.content.sha : null;
   }
-  async function putBinary(path, base64, message) {
+  async function putBinary(r, path, base64, message) {
     var body = { message: message, content: base64, branch: CFG.branch };
-    var res = await api("/repos/" + CFG.owner + "/" + CFG.repo + "/contents/" + path, { method: "PUT", body: JSON.stringify(body) });
-    if (!res.ok) return fail(res);
+    var res = await api("/repos/" + r.owner + "/" + r.repo + "/contents/" + path, { method: "PUT", body: JSON.stringify(body) });
+    if (!res.ok) return fail(res, r.repo);
     return true;
   }
 
@@ -277,13 +275,13 @@
     var name = "assets/admin-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7) + "." + c.ext;
     var dataUrl = await readAsDataURL(c.blob);
     var base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
-    await putBinary(name, base64, "لوحة التحكم: رفع صورة " + name.split("/").pop());
+    await putBinary(CFG.projects, name, base64, "لوحة التحكم: رفع صورة " + name.split("/").pop());
     return name;
   }
 
   // ---------- data ----------
   async function loadProjects() {
-    var f = await getFile(CFG.data);
+    var f = await getFile(CFG.projects);
     if (f.missing) { st.projects = []; st.psha = null; st.pmissing = true; return; }
     st.pmissing = false;
     var doc = JSON.parse(f.text || "{}");
@@ -300,7 +298,7 @@
   async function saveProjects(msg) {
     if (st.pmissing && !st.projects.length) throw new Error("ملف البيانات data/projects.json مش موجود في الريبو، والحفظ هيستبدل كل الأعمال بقائمة فاضية. وقفت الحفظ — راجع الريبو الأول.");
     var doc = { version: 1, updated: today(), projects: st.projects };
-    st.psha = await putText(CFG.data, JSON.stringify(doc, null, 1) + "\n", msg, st.psha);
+    st.psha = await putText(CFG.projects, JSON.stringify(doc, null, 1) + "\n", msg, st.psha);
   }
   async function saveClients(msg) {
     var doc = { version: 1, updated: today(), clients: st.clients };
@@ -332,11 +330,17 @@
     if (!t) { st.flash = { kind: "err", text: "الصق التوكن الأول." }; render(); return; }
     await run("بدقق على التوكن…", async function () {
       st.token = t;
-      var res = await api("/repos/" + CFG.owner + "/" + CFG.repo);
-      if (!res.ok) { st.token = ""; return fail(res); }
+      var res = await api("/repos/" + CFG.projects.owner + "/" + CFG.projects.repo);
+      if (!res.ok) { st.token = ""; return fail(res, CFG.projects.repo); }
       var j = await res.json();
       if (j.permissions && j.permissions.push === false) {
-        throw new Error("التوكن شغال بس مالوش صلاحية كتابة على الريبو. رجّع صلاحية Contents: Read and write.");
+        throw new Error("التوكن شغال بس مالوش صلاحية كتابة على ريبو الموقع. رجّع صلاحية Contents: Read and write.");
+      }
+      var res2 = await api("/repos/" + CFG.clients.owner + "/" + CFG.clients.repo);
+      if (!res2.ok) {
+        st.token = "";
+        if (res2.status === 404) throw new Error("التوكن مش شايف الريبو الخاص " + CFG.clients.repo + ". في التوكن: Repository access → Only select repositories → اختار " + CFG.clients.repo + " كمان، والصلاحية Contents: Read and write.");
+        return fail(res2, CFG.clients.repo);
       }
       localStorage.setItem(TKEY, t);
       await loadProjects();
@@ -392,7 +396,7 @@
           '<li><b>Token name</b>: اكتب <span class="mono">ashour-admin</span>.</li>' +
           '<li><b>Expiration</b>: اختار ٩٠ يوم أو سنة.</li>' +
           '<li><b>Resource owner</b>: <b>Mo-ashour</b> (لو ظهر).</li>' +
-          '<li><b>Repository access</b>: اختار <b>Only select repositories</b> ← <span class="mono">Mo-ashour.github.io</span>.</li>' +
+          '<li><b>Repository access</b>: اختار <b>Only select repositories</b> ← <span class="mono">Mo-ashour.github.io</span> و <span class="mono">ashour-data</span>.</li>' +
           '<li><b>Permissions</b> ← <b>Repository permissions</b> ← <b>Contents</b>: اختار <b>Read and write</b>. (Metadata هيتظبط لوحده.)</li>' +
           '<li>دوس <b>Generate token</b>. لو طلب منك الباسورد، اكتبه.</li>' +
           '<li>انسخ التوكن (بيبدأ بـ <span class="mono">github_pat_</span>) والصقه فوق. ⚠️ التوكن بيظهر مرة واحدة بس — لو ضيّعته اعمل واحد جديد.</li>' +
@@ -493,7 +497,7 @@
     var total = st.clients.length;
     var fresh = st.clients.filter(function (c) { return c.status === "جديد"; }).length;
     var h = '<div class="row"><div class="grow"><h1>العملاء</h1>' +
-      '<p class="small muted">سجل العملاء بيتحفظ في ملف JSON في نفس الريبو. ⚠️ الريبو عام، فأي حد يعرف اللينك المباشر للملف يقدر يقراه — متحطش فيه حاجة حساسة أكتر من اسم ورقم.</p></div>' +
+      '<p class="small muted">سجل العملاء بيتحفظ في ريبو خاص (<span class="mono">' + esc(CFG.clients.repo) + '</span>) على حسابك — مش ظاهر على النت ولا على الموقع. التوكن بتاعك هو اللي بيوصله.</p></div>' +
       '<button class="btn primary" data-act="new-client">+ عميل جديد</button></div>';
     h += '<div class="stats"><div class="stat"><b>' + total + '</b><span>إجمالي العملاء</span></div>' +
          '<div class="stat"><b style="color:var(--accent)">' + fresh + '</b><span>حالتهم «جديد»</span></div></div>';
