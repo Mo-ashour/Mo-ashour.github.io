@@ -301,7 +301,11 @@
   }
 
   async function run(label, fn) {
-    if (st.busy) return;
+    if (st.busy) {
+      st.flash = { kind: "info", text: "في عملية شغالة دلوقتي، استنى ثانية وجرّب تاني." };
+      return render();
+    }
+    syncForm();
     st.busy = label || "لحظة…";
     st.flash = null;
     render();
@@ -660,8 +664,27 @@
     if (act === "save-client") return run("بحفظ…", saveClient);
   });
 
+  function syncForm() {
+    if (st.edit && $("f-name")) {
+      st.edit.name = val("f-name");
+      st.edit.section = val("f-section");
+      st.edit.detail = val("f-detail");
+    }
+    if (st.cedit && $("c-name")) {
+      st.cedit.name = val("c-name");
+      st.cedit.phone = val("c-phone");
+      st.cedit.company = val("c-company");
+      st.cedit.service = val("c-service");
+      st.cedit.source = val("c-source");
+      st.cedit.status = val("c-status");
+      st.cedit.notes = val("c-notes");
+      st.cedit.date = val("c-date");
+    }
+  }
+
   document.addEventListener("change", function (ev) {
     var t = ev.target;
+    syncForm();
     if (t.id === "f-cover") { var cf = t.files && t.files[0] ? t.files[0] : null; if (cf) cf.__url = URL.createObjectURL(cf); st.coverFile = cf; return render(); }
     if (t.id === "f-imgs") {
       var fs = t.files ? Array.prototype.slice.call(t.files) : [];
@@ -690,6 +713,10 @@
       });
       box.innerHTML = h;
     }
+  });
+
+  document.addEventListener("input", function (ev) {
+    if (ev.target && (ev.target.id === "f-name" || ev.target.id === "f-detail")) syncForm();
   });
 
   document.addEventListener("keydown", function (ev) {
