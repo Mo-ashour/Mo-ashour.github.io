@@ -9,10 +9,35 @@
     <meta property="og:description" content="بخبرة حوالي ٨ سنين في مصر والسعودية والإمارات. بصمم هوية ومحتوى يبيع، وبيدير الصفحة من أول الخطة لحد الإعلان الممول." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="./favicon.png" />
-    <script type="module" crossorigin src="./assets/index-Gl-6kI-S.js?v=20261229"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C9_08RJd.css?v=20261229">
+    <link rel="stylesheet" crossorigin href="./assets/index-C9_08RJd.css?v=20261230" />
   </head>
   <body>
     <div id="root"></div>
+    <script type="module">
+      // بيانات الأعمال بقت في data/projects.json (بتتعدل من لوحة التحكم).
+      // لو الملف مش موجود أو النت قطع، الموقع بيرجع للبيانات المدمجة جوه الباندل.
+      (async () => {
+        const timeout = new Promise((r) => setTimeout(r, 2500));
+        const load = (async () => {
+          try {
+            const res = await fetch("./data/projects.json?v=" + Date.now(), { cache: "no-store" });
+            if (!res.ok) return;
+            const doc = await res.json();
+            const list = doc && doc.projects;
+            if (
+              Array.isArray(list) &&
+              list.length > 0 &&
+              list.every((p) => p && p.slug && p.name && p.section)
+            ) {
+              window.__ASHOUR_PROJECTS__ = list;
+            }
+          } catch (e) {
+            /* fallback to bundled data */
+          }
+        })();
+        await Promise.race([load, timeout]);
+        await import("./assets/index-Gl-6kI-S.js?v=20261230");
+      })();
+    </script>
   </body>
 </html>
