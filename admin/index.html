@@ -104,9 +104,12 @@
 
   var CFG = {
     branch: "main",
-    projects: { owner: "Mo-ashour", repo: "Mo-ashour.github.io", path: "data/projects.json" },
-    clients: { owner: "Mo-ashour", repo: "ashour-data", path: "data/clients.json" }
+    projects: { owner: "Mo-ashour", repo: "Mo-ashour.github.io", path: "data/projects.json" }
   };
+
+  // مصدر بيانات العملاء — متغيّر واحد بس بيتغيّر لو المصدر اتحوّل (جيت هوب / سوبابيز).
+  // الشكل: { type: "github", owner, repo, path, branch }  أو  { type: "supabase", url, anonKey, table }
+  var CLIENTS_SOURCE = { type: "github", owner: "Mo-ashour", repo: "ashour-data", path: "data/clients.json", branch: "main" };
   var SITE = "https://mo-ashour.github.io/";
   var TKEY = "ashour_admin_token";
   var SECTIONS = [
@@ -129,7 +132,7 @@
     psha: null,
     pmissing: false,
     clients: [],
-    csha: null,
+    clientsStore: null,
     q: "",
     edit: null,
     cedit: null,
@@ -280,6 +283,55 @@
   }
 
   // ---------- data ----------
+  function makeStore(src) {
+    if (src.type === "github") {
+      var sha = null;
+      return {
+        kind: "github",
+        label: src.owner + "/" + src.repo,
+        load: async function () {
+          var f = await getFile(src);
+          if (f.missing) { sha = null; return { items: [], version: null }; }
+          var d = {};
+          try { d = JSON.parse(f.text || "{}"); } catch (e) { throw new Error("ملف بيانات العملاء مش JSON سليم. مش هقدر أفتحه."); }
+          sha = f.sha;
+          return { items: Array.isArray(d.clients) ? d.clients : [], version: f.sha };
+        },
+        write: async function (items, message) {
+          var doc = { version: 1, updated: today(), clients: items };
+          sha = await putText(src, JSON.stringify(doc, null, 1) + "\n", message, sha);
+          return sha;
+        }
+      };
+    }
+    if (src.type === "supabase") {
+      var base = String(src.url || "").replace(/\/+$/, "");
+      var tbl = src.table || "clients";
+      var hdrs = { apikey: src.anonKey, Authorization: "Bearer " + src.anonKey, "Content-Type": "application/json" };
+      var q = function (s) { return base + "/rest/v1/" + tbl + (s || ""); };
+      return {
+        kind: "supabase",
+        label: src.repo || "supabase",
+        load: async function () {
+          var res = await fetch(q("?select=*&order=date.desc"), { headers: hdrs, cache: "no-store" });
+          if (!res.ok) throw new Error("مش قادر أقرا العملاء من سوبابيز (" + res.status + ").");
+          var rows = await res.json();
+          return { items: Array.isArray(rows) ? rows : [], version: null };
+        },
+        write: async function (items, message) {
+          var res = await fetch(q("?on_conflict=id"), {
+            method: "POST",
+            headers: Object.assign({}, hdrs, { Prefer: "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify(items)
+          });
+          if (!res.ok) throw new Error("مش قادر أحفظ العملاء في سوبابيز (" + res.status + ").");
+          return null;
+        }
+      };
+    }
+    throw new Error("مصدر بيانات العملاء غير معروف: " + src.type);
+  }
+
   async function loadProjects() {
     var f = await getFile(CFG.projects);
     if (f.missing) { st.projects = []; st.psha = null; st.pmissing = true; return; }
@@ -289,11 +341,8 @@
     st.psha = f.sha;
   }
   async function loadClients() {
-    var f = await getFile(CFG.clients);
-    if (f.missing) { st.clients = []; st.csha = null; return; }
-    var doc = JSON.parse(f.text || "{}");
-    st.clients = Array.isArray(doc.clients) ? doc.clients : [];
-    st.csha = f.sha;
+    var r = await st.clientsStore.load();
+    st.clients = r.items || [];
   }
   async function saveProjects(msg) {
     if (st.pmissing && !st.projects.length) throw new Error("ملف البيانات data/projects.json مش موجود في الريبو، والحفظ هيستبدل كل الأعمال بقائمة فاضية. وقفت الحفظ — راجع الريبو الأول.");
@@ -301,8 +350,7 @@
     st.psha = await putText(CFG.projects, JSON.stringify(doc, null, 1) + "\n", msg, st.psha);
   }
   async function saveClients(msg) {
-    var doc = { version: 1, updated: today(), clients: st.clients };
-    st.csha = await putText(CFG.clients, JSON.stringify(doc, null, 1) + "\n", msg, st.csha);
+    await st.clientsStore.write(st.clients, msg);
   }
 
   async function run(label, fn) {
@@ -336,11 +384,14 @@
       if (j.permissions && j.permissions.push === false) {
         throw new Error("التوكن شغال بس مالوش صلاحية كتابة على ريبو الموقع. رجّع صلاحية Contents: Read and write.");
       }
-      var res2 = await api("/repos/" + CFG.clients.owner + "/" + CFG.clients.repo);
-      if (!res2.ok) {
-        st.token = "";
-        if (res2.status === 404) throw new Error("التوكن مش شايف الريبو الخاص " + CFG.clients.repo + ". في التوكن: Repository access → Only select repositories → اختار " + CFG.clients.repo + " كمان، والصلاحية Contents: Read and write.");
-        return fail(res2, CFG.clients.repo);
+      st.clientsStore = makeStore(CLIENTS_SOURCE);
+      if (CLIENTS_SOURCE.type === "github") {
+        var res2 = await api("/repos/" + CLIENTS_SOURCE.owner + "/" + CLIENTS_SOURCE.repo);
+        if (!res2.ok) {
+          st.token = "";
+          if (res2.status === 404) throw new Error("التوكن مش شايف ريبو العملاء " + CLIENTS_SOURCE.repo + ". في التوكن: Repository access → Only select repositories → اختار " + CLIENTS_SOURCE.repo + " كمان، والصلاحية Contents: Read and write.");
+          return fail(res2, CLIENTS_SOURCE.repo);
+        }
       }
       localStorage.setItem(TKEY, t);
       await loadProjects();
@@ -352,7 +403,7 @@
   function doLogout() {
     localStorage.removeItem(TKEY);
     st.token = ""; st.ready = false; st.projects = []; st.clients = [];
-    st.psha = null; st.csha = null; st.view = "list"; st.edit = null; st.cedit = null;
+    st.psha = null; st.clientsStore = null; st.view = "list"; st.edit = null; st.cedit = null;
     st.flash = { kind: "info", text: "خرجت، والتوكن اتمسح من المتصفح." };
     render();
   }
@@ -497,7 +548,7 @@
     var total = st.clients.length;
     var fresh = st.clients.filter(function (c) { return c.status === "جديد"; }).length;
     var h = '<div class="row"><div class="grow"><h1>العملاء</h1>' +
-      '<p class="small muted">سجل العملاء بيتحفظ في ريبو خاص (<span class="mono">' + esc(CFG.clients.repo) + '</span>) على حسابك — مش ظاهر على النت ولا على الموقع. التوكن بتاعك هو اللي بيوصله.</p></div>' +
+      '<p class="small muted">سجل العملاء بيتحفظ في <b>' + (st.clientsStore && st.clientsStore.kind === "github" ? "ريبو خاص على حسابك (<span class=\"mono\">" + esc(st.clientsStore.label) + "</span>) — مش ظاهر على النت ولا على الموقع" : "سوبابيز — قاعدة بيانات خارجية") + '</b>. التوكن بتاعك هو اللي بيوصله.</p></div>' +
       '<button class="btn primary" data-act="new-client">+ عميل جديد</button></div>';
     h += '<div class="stats"><div class="stat"><b>' + total + '</b><span>إجمالي العملاء</span></div>' +
          '<div class="stat"><b style="color:var(--accent)">' + fresh + '</b><span>حالتهم «جديد»</span></div></div>';
@@ -741,6 +792,7 @@
     try { saved = localStorage.getItem(TKEY) || ""; } catch (e) {}
     if (!saved) { render(); return; }
     st.token = saved;
+    st.clientsStore = makeStore(CLIENTS_SOURCE);
     run("بدقق على التوكن…", async function () {
       await loadProjects();
       await loadClients();
