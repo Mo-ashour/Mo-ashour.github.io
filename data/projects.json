@@ -422,19 +422,14 @@
     "assets/img-29-DgUk42FT.webp",
     "assets/img-30-_0q5CDLn.webp"
    ]
-  },
-  {
-   "slug": "near-fit-meta-ads",
-   "name": "Near Fit — نتائج حملات ميتا",
-   "detail": "حملات إعلانية — شركة رياضية",
-   "section": "ads",
-   "cover": "assets/ads-meta-2.webp",
-   "images": [
-    "assets/ads-meta-1.webp",
-    "assets/ads-meta-2.webp",
-    "assets/ads-meta-3.webp",
-    "assets/ads-meta-4.webp"
-   ]
   }
- ]
+ ],
+ "sections": {
+  "ads": [
+   "assets/ads-meta-1.webp",
+   "assets/ads-meta-2.webp",
+   "assets/ads-meta-3.webp",
+   "assets/ads-meta-4.webp"
+  ]
+ }
 }
