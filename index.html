@@ -11,6 +11,41 @@
     <link rel="icon" href="./favicon.png" />
     <link rel="stylesheet" crossorigin href="./assets/index-C9_08RJd.css?v=20261232" />
     <style>
+      /* خلفية هادية: دواير برتقالي ضبابية بتتحرك ببطء (CSS بس) */
+      html, body { overflow-x: hidden; }
+      .rf-page { position: relative; z-index: 0; }
+      .rf-page::before, .rf-page::after {
+        content: ""; position: absolute; z-index: -1; pointer-events: none;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 50%,
+          rgba(253,89,29,.10) 0%, rgba(253,89,29,.055) 42%, rgba(253,89,29,0) 72%);
+        filter: blur(60px);
+        will-change: transform;
+      }
+      .rf-page::before {
+        width: 64vmax; height: 64vmax; top: -16vmax; inset-inline-start: -20vmax;
+        animation: rfGlowA 34s ease-in-out infinite alternate;
+      }
+      .rf-page::after {
+        width: 52vmax; height: 52vmax; top: 46%; inset-inline-end: -16vmax;
+        animation: rfGlowB 42s ease-in-out infinite alternate;
+      }
+      @keyframes rfGlowA {
+        from { transform: translate3d(0,0,0) scale(1); }
+        to   { transform: translate3d(5vmax,4vmax,0) scale(1.12); }
+      }
+      @keyframes rfGlowB {
+        from { transform: translate3d(0,0,0) scale(1.1); }
+        to   { transform: translate3d(-4vmax,-3vmax,0) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rf-page::before, .rf-page::after { animation: none; }
+      }
+      @media (max-width: 620px) {
+        .rf-page::before { width: 82vmax; height: 82vmax; filter: blur(42px); }
+        .rf-page::after  { width: 66vmax; height: 66vmax; filter: blur(42px); }
+      }
+
       /* صور نتائج معروضة جوه القسم + عارض بالحجم الكامل */
       .rf-loose { align-items: start; }
       .rf-loose figure { cursor: zoom-in; }
