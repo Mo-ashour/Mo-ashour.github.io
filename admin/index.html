@@ -91,6 +91,9 @@
     .thumb{width:46px;height:46px}
     .acts .btn{padding:7px 10px;font-size:13px}
     .stat{flex:1;min-width:0;padding:8px 12px}
+    .ads-item{flex-wrap:wrap}
+    .ads-item .acts{flex:1 1 100%;justify-content:flex-start}
+    .ads-item .acts .btn{padding:7px 12px;font-size:13px}
     h1{font-size:18px}
   }
 </style>
@@ -134,6 +137,8 @@
     pmissing: false,
     clients: [],
     clientsStore: null,
+    ads: [],
+    adsPick: null,
     q: "",
     edit: null,
     cedit: null,
@@ -343,13 +348,19 @@
 
   async function loadProjects() {
     var f = await getFile(CFG.projects);
-    if (f.missing) { st.projects = []; st.pdoc = {}; st.psha = null; st.pmissing = true; return; }
+    if (f.missing) { st.projects = []; st.pdoc = {}; st.ads = []; st.psha = null; st.pmissing = true; return; }
     st.pmissing = false;
     var doc = JSON.parse(f.text || "{}");
     if (!doc || typeof doc !== "object" || Array.isArray(doc)) doc = {};
     st.pdoc = doc;
     st.projects = Array.isArray(doc.projects) ? doc.projects : [];
     st.psha = f.sha;
+    loadAds();
+  }
+  // صور قسم «أعمال حملات إعلانية» — بتعيش في sections.ads جوه نفس ملف البيانات
+  function loadAds() {
+    var sec = (st.pdoc && typeof st.pdoc === "object" && st.pdoc.sections && typeof st.pdoc.sections === "object") ? st.pdoc.sections : {};
+    st.ads = Array.isArray(sec.ads) ? sec.ads.slice() : [];
   }
   async function loadClients() {
     var r = await st.clientsStore.load();
@@ -420,7 +431,7 @@
   function doLogout() {
     localStorage.removeItem(TKEY);
     st.token = ""; st.ready = false; st.projects = []; st.clients = [];
-    st.pdoc = null; st.psha = null; st.clientsStore = null; st.view = "list"; st.edit = null; st.cedit = null;
+    st.pdoc = null; st.psha = null; st.clientsStore = null; st.ads = []; st.adsPick = null; st.view = "list"; st.edit = null; st.cedit = null;
     st.flash = { kind: "info", text: "خرجت، والتوكن اتمسح من المتصفح." };
     render();
   }
@@ -433,6 +444,7 @@
       '<div class="tabs">' +
         '<button class="tab ' + (st.tab === "work" ? "on" : "") + '" data-act="tab" data-tab="work">الأعمال</button>' +
         '<button class="tab ' + (st.tab === "clients" ? "on" : "") + '" data-act="tab" data-tab="clients">العملاء</button>' +
+        '<button class="tab ' + (st.tab === "ads" ? "on" : "") + '" data-act="tab" data-tab="ads">صور الحملات</button>' +
       '</div>' +
       '<div class="grow"></div>' +
       '<button class="btn ghost small" data-act="refresh" title="يقرأ أحدث نسخة من الريبو">تحديث</button>' +
@@ -608,12 +620,47 @@
     return h;
   }
 
+  // ---------- ads images (صور قسم الحملات) ----------
+  function adsHTML() {
+    var h = '<div class="row"><div class="grow"><h1>صور قسم «أعمال حملات إعلانية»</h1>' +
+      '<p class="small muted">الصور دي بتظهر جوه القسم على الصفحة الرئيسية، تحت أعمال القسم. الترتيب هنا هو نفس ترتيبها على الموقع.</p></div>' +
+      '<button class="btn primary" data-act="ads-add">+ صورة جديدة</button></div>';
+    h += '<div class="card">';
+    if (!st.ads.length) h += '<div class="empty">مفيش صور في القسم ده.</div>';
+    st.ads.forEach(function (src, i) {
+      h += '<div class="item ads-item">' +
+        '<img class="thumb" src="' + esc(srcOf(src)) + '" alt="" loading="lazy" style="width:104px;height:68px" />' +
+        '<div class="meta"><div class="nm mono small" style="white-space:normal;word-break:break-all;line-height:1.35">' + esc(src) + '</div>' +
+        '<div class="sub">صورة رقم ' + (i + 1) + '</div></div>' +
+        '<div class="acts">' +
+        '<button class="btn ghost" data-act="ads-up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + ' title="فوق">↑</button>' +
+        '<button class="btn ghost" data-act="ads-down" data-i="' + i + '"' + (i === st.ads.length - 1 ? " disabled" : "") + ' title="تحت">↓</button>' +
+        '<button class="btn" data-act="ads-replace" data-i="' + i + '">استبدال</button>' +
+        '<button class="btn" data-act="ads-del" data-i="' + i + '">حذف</button>' +
+        '</div></div>';
+    });
+    h += '</div>';
+    h += '<div class="row"><button class="btn primary" data-act="ads-save">حفظ ونشر</button>' +
+      '<span class="small muted">أي تغيير هنا مش بيتنشر غير لما تدوس «حفظ ونشر».</span></div>';
+    h += '<input type="file" id="ads-file" accept="image/*" style="display:none" />';
+    return h;
+  }
+  async function saveAds() {
+    var doc = (st.pdoc && typeof st.pdoc === "object" && !Array.isArray(st.pdoc)) ? st.pdoc : {};
+    if (!doc.sections || typeof doc.sections !== "object" || Array.isArray(doc.sections)) doc.sections = {};
+    doc.sections.ads = st.ads;
+    st.pdoc = doc;
+    await saveProjects("لوحة التحكم: صور قسم الحملات");
+    st.flash = { kind: "ok", text: "اتحفظ واتنشر. الموقع بياخد دقيقة تقريبًا يظهر فيه.", link: true };
+  }
+
   // ---------- render ----------
   function render() {
     renderTop();
     if (!st.token || !st.ready) { main.innerHTML = flashHTML() + busyHTML() + loginHTML(); return; }
     var body = "";
     if (st.tab === "work") body = st.view === "edit" ? workEditorHTML() : workListHTML();
+    else if (st.tab === "ads") body = adsHTML();
     else body = st.cedit ? clientEditorHTML() : clientsListHTML();
     main.innerHTML = flashHTML() + busyHTML() + body;
   }
@@ -742,6 +789,12 @@
     if (act === "edit-client") { st.cedit = JSON.parse(JSON.stringify(st.clients[i])); st.flash = null; return render(); }
     if (act === "del-client") return deleteClient(i);
     if (act === "save-client") return run("بحفظ…", saveClient);
+    if (act === "ads-add") { st.adsPick = -1; var af = $("ads-file"); if (af) { af.value = ""; af.click(); } return; }
+    if (act === "ads-replace") { st.adsPick = i; var rf = $("ads-file"); if (rf) { rf.value = ""; rf.click(); } return; }
+    if (act === "ads-del") { st.ads.splice(i, 1); return render(); }
+    if (act === "ads-up" && i > 0) { var au = st.ads[i]; st.ads[i] = st.ads[i - 1]; st.ads[i - 1] = au; return render(); }
+    if (act === "ads-down" && i < st.ads.length - 1) { var ad = st.ads[i]; st.ads[i] = st.ads[i + 1]; st.ads[i + 1] = ad; return render(); }
+    if (act === "ads-save") return run("بحفظ…", saveAds);
   });
 
   function syncForm() {
@@ -766,6 +819,19 @@
     var t = ev.target;
     syncForm();
     if (t.id === "f-cover") { var cf = t.files && t.files[0] ? t.files[0] : null; if (cf) cf.__url = URL.createObjectURL(cf); st.coverFile = cf; return render(); }
+    if (t.id === "ads-file") {
+      var af2 = t.files && t.files[0] ? t.files[0] : null;
+      if (!af2) return;
+      var pick = st.adsPick;
+      st.adsPick = null;
+      t.value = "";
+      return run("برفع الصورة…", async function () {
+        var name = await uploadImage(af2);
+        if (pick === null || pick === undefined || pick < 0 || pick >= st.ads.length) st.ads.push(name);
+        else st.ads[pick] = name;
+        st.flash = { kind: "info", text: "الصورة اترفعت. دوس «حفظ ونشر» عشان تظهر على الموقع." };
+      });
+    }
     if (t.id === "f-imgs") {
       var fs = t.files ? Array.prototype.slice.call(t.files) : [];
       fs.forEach(function (f) { f.__url = URL.createObjectURL(f); st.newFiles.push(f); });
