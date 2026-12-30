@@ -75,7 +75,6 @@
         <div class="ai-year">2027</div>
         <div class="ai-line"></div>
         <div class="ai-latin">HAPPY NEW YEAR</div>
-        <div class="ai-ar">كل سنة وأنت بخير</div>
       </div>
     </div>
     <style>
@@ -84,7 +83,7 @@
         display: flex; align-items: center; justify-content: center;
         background: radial-gradient(circle at 50% 38%, #1c1310 0%, #101010 62%);
         color: #F9F7F3; text-align: center;
-        font-family: "KMR Melange Grotesk", system-ui, -apple-system, sans-serif;
+        font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
         opacity: 1; transition: opacity .45s ease;
       }
       #ashour-intro.ai-out { opacity: 0; pointer-events: none; }
@@ -100,9 +99,8 @@
         text-shadow: 0 10px 60px rgba(253,89,29,.45);
       }
       #ashour-intro .ai-line { width: 64px; height: 2px; background: #FD591D; margin: 20px auto 16px; opacity: .9; }
-      #ashour-intro .ai-latin { font-size: 13px; letter-spacing: .38em; color: #F9F7F3; opacity: .92; }
-      #ashour-intro .ai-ar { margin-top: 10px; font-size: 15px; color: #b9b3ae; }
-      @keyframes aiIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+      #ashour-intro .ai-latin { font-size: 14px; letter-spacing: .34em; color: #F9F7F3; opacity: .95; font-weight: 500; }
+            @keyframes aiIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
         #ashour-intro .ai-box { animation: none; }
         #ashour-intro { transition: none; }
