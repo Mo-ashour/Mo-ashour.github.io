@@ -129,6 +129,7 @@
     tab: "work",
     view: "list",
     projects: [],
+    pdoc: null,
     psha: null,
     pmissing: false,
     clients: [],
@@ -286,20 +287,28 @@
   function makeStore(src) {
     if (src.type === "github") {
       var sha = null;
+      var docData = {};
       return {
         kind: "github",
         label: src.owner + "/" + src.repo,
         load: async function () {
           var f = await getFile(src);
-          if (f.missing) { sha = null; return { items: [], version: null }; }
+          if (f.missing) { sha = null; docData = {}; return { items: [], version: null }; }
           var d = {};
           try { d = JSON.parse(f.text || "{}"); } catch (e) { throw new Error("ملف بيانات العملاء مش JSON سليم. مش هقدر أفتحه."); }
+          if (!d || typeof d !== "object" || Array.isArray(d)) d = {};
+          docData = d;
           sha = f.sha;
           return { items: Array.isArray(d.clients) ? d.clients : [], version: f.sha };
         },
         write: async function (items, message) {
-          var doc = { version: 1, updated: today(), clients: items };
+          // نفس القاعدة: بنحافظ على أي مفتاح تاني في ملف العملاء.
+          var doc = (docData && typeof docData === "object" && !Array.isArray(docData)) ? docData : {};
+          if (!doc.version) doc.version = 1;
+          doc.updated = today();
+          doc.clients = items;
           sha = await putText(src, JSON.stringify(doc, null, 1) + "\n", message, sha);
+          docData = doc;
           return sha;
         }
       };
@@ -334,9 +343,11 @@
 
   async function loadProjects() {
     var f = await getFile(CFG.projects);
-    if (f.missing) { st.projects = []; st.psha = null; st.pmissing = true; return; }
+    if (f.missing) { st.projects = []; st.pdoc = {}; st.psha = null; st.pmissing = true; return; }
     st.pmissing = false;
     var doc = JSON.parse(f.text || "{}");
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) doc = {};
+    st.pdoc = doc;
     st.projects = Array.isArray(doc.projects) ? doc.projects : [];
     st.psha = f.sha;
   }
@@ -346,8 +357,14 @@
   }
   async function saveProjects(msg) {
     if (st.pmissing && !st.projects.length) throw new Error("ملف البيانات data/projects.json مش موجود في الريبو، والحفظ هيستبدل كل الأعمال بقائمة فاضية. وقفت الحفظ — راجع الريبو الأول.");
-    var doc = { version: 1, updated: today(), projects: st.projects };
+    // مهم: بنعدّل نسخة الملف اللي اتقرأت زي ما هي، ف أي مفتاح تاني فيه (زي sections
+    // بتاع صور قسم الحملات) بيفضل موجود. عمرنا ما بنبني ملف جديد من الصفر.
+    var doc = (st.pdoc && typeof st.pdoc === "object" && !Array.isArray(st.pdoc)) ? st.pdoc : {};
+    if (!doc.version) doc.version = 1;
+    doc.updated = today();
+    doc.projects = st.projects;
     st.psha = await putText(CFG.projects, JSON.stringify(doc, null, 1) + "\n", msg, st.psha);
+    st.pdoc = doc;
   }
   async function saveClients(msg) {
     await st.clientsStore.write(st.clients, msg);
@@ -403,7 +420,7 @@
   function doLogout() {
     localStorage.removeItem(TKEY);
     st.token = ""; st.ready = false; st.projects = []; st.clients = [];
-    st.psha = null; st.clientsStore = null; st.view = "list"; st.edit = null; st.cedit = null;
+    st.pdoc = null; st.psha = null; st.clientsStore = null; st.view = "list"; st.edit = null; st.cedit = null;
     st.flash = { kind: "info", text: "خرجت، والتوكن اتمسح من المتصفح." };
     render();
   }
