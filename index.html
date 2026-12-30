@@ -9,7 +9,7 @@
     <meta property="og:description" content="بخبرة حوالي ٨ سنين في مصر والسعودية والإمارات. بصمم هوية ومحتوى يبيع، وبيدير الصفحة من أول الخطة لحد الإعلان الممول." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="./favicon.png" />
-    <link rel="stylesheet" crossorigin href="./assets/index-C9_08RJd.css?v=20261232" />
+    <link rel="stylesheet" crossorigin href="./assets/index-C9_08RJd.css?v=20261240" />
     <style>
       /* خلفية هادية: دواير برتقالي ضبابية بتتحرك ببطء (CSS بس) */
       html, body { overflow-x: hidden; }
@@ -67,6 +67,66 @@
     </style>
   </head>
   <body>
+
+    <!-- ===== بداية: إنترو السنة الجديدة 2027 (امسح البلوك ده كله بعد الإجازة) ===== -->
+    <div id="ashour-intro" aria-hidden="true">
+      <div class="ai-box">
+        <img class="ai-logo" src="./assets/profile-Cdw302F0.png" alt="" width="96" height="96" decoding="async" />
+        <div class="ai-year">2027</div>
+        <div class="ai-line"></div>
+        <div class="ai-latin">HAPPY NEW YEAR</div>
+        <div class="ai-ar">كل سنة وأنت بخير</div>
+      </div>
+    </div>
+    <style>
+      #ashour-intro {
+        position: fixed; inset: 0; z-index: 9998;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 38%, #1c1310 0%, #101010 62%);
+        color: #F9F7F3; text-align: center;
+        font-family: "KMR Melange Grotesk", system-ui, -apple-system, sans-serif;
+        opacity: 1; transition: opacity .45s ease;
+      }
+      #ashour-intro.ai-out { opacity: 0; pointer-events: none; }
+      #ashour-intro .ai-box { animation: aiIn .75s cubic-bezier(.2,.7,.2,1) both; padding: 24px; }
+      #ashour-intro .ai-logo {
+        width: 96px; height: 96px; border-radius: 50%; display: block; margin: 0 auto 18px;
+        box-shadow: 0 0 0 1px rgba(249,247,243,.18), 0 18px 50px rgba(253,89,29,.28);
+      }
+      #ashour-intro .ai-year {
+        font-size: clamp(76px, 26vw, 190px); line-height: .92; font-weight: 800;
+        letter-spacing: -.02em; color: #FD591D;
+        text-shadow: 0 10px 60px rgba(253,89,29,.45);
+      }
+      #ashour-intro .ai-line { width: 64px; height: 2px; background: #FD591D; margin: 20px auto 16px; opacity: .9; }
+      #ashour-intro .ai-latin { font-size: 13px; letter-spacing: .38em; color: #F9F7F3; opacity: .92; }
+      #ashour-intro .ai-ar { margin-top: 10px; font-size: 15px; color: #b9b3ae; }
+      @keyframes aiIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        #ashour-intro .ai-box { animation: none; }
+        #ashour-intro { transition: none; }
+      }
+    </style>
+    <script>
+      (function () {
+        var el = document.getElementById("ashour-intro");
+        if (!el) return;
+        var KEY = "ashour_intro_2027";
+        try { if (localStorage.getItem(KEY) === "1") { el.remove(); return; } } catch (e) {}
+        var done = false;
+        function close() {
+          if (done) return; done = true;
+          try { localStorage.setItem(KEY, "1"); } catch (e) {}
+          el.classList.add("ai-out");
+          setTimeout(function () { el.remove(); }, 500);
+        }
+        setTimeout(close, 2200);
+        ["click", "touchstart", "wheel", "keydown", "scroll"].forEach(function (ev) {
+          window.addEventListener(ev, close, { once: true, passive: true });
+        });
+      })();
+    </script>
+    <!-- ===== نهاية: إنترو السنة الجديدة 2027 ===== -->
     <div id="root"></div>
     <div id="rf-lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة بالحجم الكامل">
       <button type="button" aria-label="إغلاق">×</button>
@@ -99,7 +159,7 @@
           }
         })();
         await Promise.race([load, timeout]);
-        await import("./assets/index-Gl-6kI-S.js?v=20261232");
+        await import("./assets/index-Gl-6kI-S.js?v=20261240");
       })();
 
       // عارض الصور: أي عنصر عليه data-full يتفتح بالحجم الكامل
