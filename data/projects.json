@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "projects": [
   {
    "slug": "near-fit",
@@ -421,6 +421,19 @@
     "assets/img-28-DRX4xiK7.webp",
     "assets/img-29-DgUk42FT.webp",
     "assets/img-30-_0q5CDLn.webp"
+   ]
+  },
+  {
+   "slug": "near-fit-meta-ads",
+   "name": "Near Fit — نتائج حملات ميتا",
+   "detail": "حملات إعلانية — شركة رياضية",
+   "section": "ads",
+   "cover": "assets/ads-meta-2.webp",
+   "images": [
+    "assets/ads-meta-1.webp",
+    "assets/ads-meta-2.webp",
+    "assets/ads-meta-3.webp",
+    "assets/ads-meta-4.webp"
    ]
   }
  ]
