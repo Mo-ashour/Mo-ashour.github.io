@@ -71,7 +71,7 @@
     <!-- ===== بداية: إنترو السنة الجديدة 2027 (امسح البلوك ده كله بعد الإجازة) ===== -->
     <div id="ashour-intro" aria-hidden="true">
       <div class="ai-box">
-        <img class="ai-logo" src="./assets/profile-Cdw302F0.png" alt="" width="96" height="96" decoding="async" />
+        <img class="ai-logo" src="./assets/logo-ashour-2027.png" alt="" width="203" height="168" decoding="async" />
         <div class="ai-year">2027</div>
         <div class="ai-line"></div>
         <div class="ai-latin">HAPPY NEW YEAR</div>
@@ -90,9 +90,10 @@
       #ashour-intro.ai-out { opacity: 0; pointer-events: none; }
       #ashour-intro .ai-box { animation: aiIn .75s cubic-bezier(.2,.7,.2,1) both; padding: 24px; }
       #ashour-intro .ai-logo {
-        width: 96px; height: 96px; border-radius: 50%; display: block; margin: 0 auto 18px;
-        box-shadow: 0 0 0 1px rgba(249,247,243,.18), 0 18px 50px rgba(253,89,29,.28);
+        width: 168px; height: auto; display: block; margin: 0 auto 18px;
+        border: 0; border-radius: 0; box-shadow: none; background: none;
       }
+      @media (min-width: 720px) { #ashour-intro .ai-logo { width: 205px; } }
       #ashour-intro .ai-year {
         font-size: clamp(76px, 26vw, 190px); line-height: .92; font-weight: 800;
         letter-spacing: -.02em; color: #FD591D;
